@@ -40,6 +40,13 @@ public class UsuarioController {
         return ResponseEntity.status(HttpStatus.OK).body(lista);
     }
 
+    @GetMapping("/meus-dados")
+    public ResponseEntity<UsuarioGetDTO> meusDados() {
+        UsuarioGetDTO usuario = usuarioService.meusDados();
+
+        return ResponseEntity.status(HttpStatus.OK).body(usuario);
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<UsuarioGetDTO> buscarUsuario(@PathVariable UUID id) {
         UsuarioGetDTO usuario = usuarioService.buscarPorId(id);

@@ -15,15 +15,15 @@ public class SwaggerConfig {
     @Bean
     public OpenAPI openAPI() {
 
-        Server server = new Server();
-        server.setUrl("https://marvellous-luce-augustodev-f348a5bf.koyeb.app");
-        server.setDescription("Servidor da API de Controle Financeiro");
+//        Server server = new Server();
+//        server.setUrl("https://marvellous-luce-augustodev-f348a5bf.koyeb.app");
+//        server.setDescription("Servidor da API de Controle Financeiro");
 
         return new OpenAPI()
                 .info(new Info()
                         .title("API Controle Financeiro")
                 )
-                .addServersItem(server)
+//                .addServersItem(server)
                 .components(new Components()
                         .addSecuritySchemes("bearer-key",
                                 new SecurityScheme()

@@ -1,9 +1,6 @@
 package com.augustodev.api_controle_financeiro.controller;
 
-import com.augustodev.api_controle_financeiro.dto.conta.ChecaSaldoDTO;
-import com.augustodev.api_controle_financeiro.dto.conta.ContaCriadaDTO;
-import com.augustodev.api_controle_financeiro.dto.conta.ContaPostDTO;
-import com.augustodev.api_controle_financeiro.dto.conta.ContaGetDTO;
+import com.augustodev.api_controle_financeiro.dto.conta.*;
 import com.augustodev.api_controle_financeiro.service.ContaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -45,9 +42,23 @@ public class ContaController {
         return ResponseEntity.status(HttpStatus.OK).body(contas);
     }
 
-    @GetMapping("/saldo")
-    public ResponseEntity<ChecaSaldoDTO> checarSaldo() {
-        ChecaSaldoDTO saldo = contaService.checaSaldo();
+    @GetMapping("/contas-usuario")
+    public ResponseEntity<List<ContaGetDTO>> contasDoUsuario() {
+        List<ContaGetDTO> contas = contaService.contasUsuario();
+
+        return ResponseEntity.status(HttpStatus.OK).body(contas);
+    }
+
+    @GetMapping("/saldo/{id}")
+    public ResponseEntity<ChecaSaldoDTO> checarSaldo(@PathVariable UUID id) {
+        ChecaSaldoDTO saldo = contaService.checaSaldo(id);
+
+        return ResponseEntity.status(HttpStatus.OK).body(saldo);
+    }
+
+    @GetMapping("/saldo-total")
+    public ResponseEntity<ChecaSaldoDTO> checarSaldoTotal() {
+        ChecaSaldoDTO saldo = contaService.checaSaldoTotal();
 
         return ResponseEntity.status(HttpStatus.OK).body(saldo);
     }

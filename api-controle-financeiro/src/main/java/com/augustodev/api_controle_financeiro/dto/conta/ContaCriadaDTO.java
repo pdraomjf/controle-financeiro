@@ -13,5 +13,6 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 public class ContaCriadaDTO {
     private String nome;
+    private String titular;
     private BigDecimal saldo;
 }

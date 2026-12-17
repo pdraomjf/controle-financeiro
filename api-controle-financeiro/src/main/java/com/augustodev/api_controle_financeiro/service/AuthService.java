@@ -20,8 +20,8 @@ public class AuthService {
     public LoginResponse login(LoginRequest dados) {
         Usuario usuario = usuarioRepository.findByEmail(dados.getEmail());
 
-        if (!passwordEncoder.matches(dados.getSenha(), usuario.getSenha())) {
-            return new LoginResponse("not_match");
+        if (usuario == null || !passwordEncoder.matches(dados.getSenha(), usuario.getSenha())) {
+            return new LoginResponse("falha_login");
         }
 
         String token = jwtUtil.generateToken(usuario.getId(), usuario.getTipoUsuario().name());

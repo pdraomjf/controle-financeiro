@@ -1,9 +1,6 @@
 package com.augustodev.api_controle_financeiro.service;
 
-import com.augustodev.api_controle_financeiro.dto.conta.ChecaSaldoDTO;
-import com.augustodev.api_controle_financeiro.dto.conta.ContaCriadaDTO;
-import com.augustodev.api_controle_financeiro.dto.conta.ContaGetDTO;
-import com.augustodev.api_controle_financeiro.dto.conta.ContaPostDTO;
+import com.augustodev.api_controle_financeiro.dto.conta.*;
 import com.augustodev.api_controle_financeiro.exception.ContaNaoEncontradaException;
 import com.augustodev.api_controle_financeiro.exception.UsuarioNaoEncontradoException;
 import com.augustodev.api_controle_financeiro.models.Conta;
@@ -33,10 +30,13 @@ public class ContaService {
         Conta conta = new Conta();
         conta.setUsuario(buscaUsuario);
         conta.setSaldo(dados.getSaldo());
+        conta.setNome(dados.getNome());
+        conta.setTipo(dados.getTipo());
+        conta.setBanco(dados.getBanco());
 
         Conta salvo = contaRepository.save(conta);
 
-        return new ContaCriadaDTO(salvo.getUsuario().getNome(), salvo.getSaldo());
+        return new ContaCriadaDTO(salvo.getNome() ,salvo.getUsuario().getNome(),salvo.getSaldo());
     }
 
     public ContaGetDTO buscar(UUID id) {
@@ -47,6 +47,9 @@ public class ContaService {
         conta.setId(busca.getId());
         conta.setSaldo(busca.getSaldo());
         conta.setTitular(busca.getUsuario().getNome());
+        conta.setNome(busca.getNome());
+        conta.setTipo(busca.getTipo());
+        conta.setBanco(busca.getBanco());
 
         return conta;
     }
@@ -64,6 +67,9 @@ public class ContaService {
                 novo.setId(conta.getId());
                 novo.setSaldo(conta.getSaldo());
                 novo.setTitular(conta.getUsuario().getNome());
+                novo.setNome(conta.getNome());
+                novo.setTipo(conta.getTipo());
+                novo.setBanco(conta.getBanco());
 
                 contas.add(novo);
             }
@@ -72,13 +78,37 @@ public class ContaService {
         return contas;
     }
 
-    public ChecaSaldoDTO checaSaldo() {
-        Usuario user = usuarioRepository.findById(authenticatedUser.getId())
-                .orElseThrow(() -> new UsuarioNaoEncontradoException("Não foi possível encontrar o usuário."));
-        Conta conta = contaRepository.findById(user.getConta().getId())
-                .orElseThrow(() -> new ContaNaoEncontradaException("Não foi possível encontrar a conta com id"));
+    public List<ContaGetDTO> contasUsuario() {
+        Usuario usuario = usuarioRepository.findById(authenticatedUser.getId())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Não foi possível encontrar o usuário"));
 
-        return new ChecaSaldoDTO(conta.getSaldo());
+        List<ContaGetDTO> contas = new ArrayList<>();
+
+        for (Conta conta : usuario.getConta()) {
+            ContaGetDTO novo = new ContaGetDTO();
+
+            novo.setId(conta.getId());
+            novo.setSaldo(conta.getSaldo());
+            novo.setTitular(conta.getUsuario().getNome());
+            novo.setNome(conta.getNome());
+            novo.setTipo(conta.getTipo());
+            novo.setBanco(conta.getBanco());
+
+            contas.add(novo);
+        }
+
+        return contas;
+    }
+
+    public ChecaSaldoDTO checaSaldo(UUID id) {
+        Conta busca = contaRepository.findById(id)
+                .orElseThrow(() -> new ContaNaoEncontradaException("Não foi possível encontrar a conta com id: " + id));
+
+        return new ChecaSaldoDTO(busca.getSaldo());
+    }
+
+    public ChecaSaldoDTO checaSaldoTotal() {
+        return new ChecaSaldoDTO(contaRepository.findTotalSaldoByUsuarioId(authenticatedUser.getId()));
     }
 
 }

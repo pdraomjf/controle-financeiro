@@ -19,9 +19,18 @@ public class Conta {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @OneToOne
+    @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false)
     private Usuario usuario;
+
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false)
+    private String tipo;
+
+    @Column(nullable = false)
+    private String banco;
 
     @Column(precision = 15, scale = 2, nullable = false)
     private BigDecimal saldo;

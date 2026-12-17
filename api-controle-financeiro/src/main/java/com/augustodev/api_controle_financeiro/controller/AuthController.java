@@ -21,7 +21,7 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest request) {
         LoginResponse loginResponse = authService.login(request);
 
-        if (loginResponse.getToken().equals("not_match")) {
+        if (loginResponse.getToken().equals("falha_login")) {
             return ResponseEntity.badRequest().build();
         } else {
             return ResponseEntity.ok(loginResponse);

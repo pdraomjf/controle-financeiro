@@ -89,4 +89,17 @@ public class UsuarioService {
         usuarioRepository.delete(busca);
     }
 
+    public UsuarioGetDTO meusDados() {
+        Usuario buscar = usuarioRepository.findById(authenticatedUser.getId())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Não foi possível encontrar o usuário"));
+        UsuarioGetDTO usuario = new UsuarioGetDTO();
+
+        usuario.setId(buscar.getId());
+        usuario.setNome(buscar.getNome());
+        usuario.setEmail(buscar.getEmail());
+        usuario.setDataCadastro(buscar.getDataCadastro());
+
+        return usuario;
+    }
+
 }

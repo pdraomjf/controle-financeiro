@@ -16,4 +16,7 @@ public class ContaGetDTO {
     private UUID id;
     private BigDecimal saldo;
     private String titular;
+    private String nome;
+    private String tipo;
+    private String banco;
 }

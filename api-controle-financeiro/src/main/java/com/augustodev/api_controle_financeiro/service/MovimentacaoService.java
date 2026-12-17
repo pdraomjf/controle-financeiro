@@ -1,9 +1,6 @@
 package com.augustodev.api_controle_financeiro.service;
 
-import com.augustodev.api_controle_financeiro.dto.movimentacao.MovimentacaoGetDTO;
-import com.augustodev.api_controle_financeiro.dto.movimentacao.MovimentacaoPostDTO;
-import com.augustodev.api_controle_financeiro.dto.movimentacao.MovimentacaoPutDTO;
-import com.augustodev.api_controle_financeiro.dto.movimentacao.MovimentacaoSalvaAtualizadaDTO;
+import com.augustodev.api_controle_financeiro.dto.movimentacao.*;
 import com.augustodev.api_controle_financeiro.exception.ContaNaoEncontradaException;
 import com.augustodev.api_controle_financeiro.exception.MovimentacaoNaoEncontradaException;
 import com.augustodev.api_controle_financeiro.exception.UsuarioNaoEncontradoException;
@@ -21,6 +18,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -39,7 +37,7 @@ public class MovimentacaoService {
         movimentacao.setValor(dados.getValor());
         movimentacao.setTipo(dados.getTipo());
 
-        Conta conta = retornaConta();
+        Conta conta = retornaConta(dados.getId_conta());
 
         if (dados.getTipo().equals(TipoMovimentacao.ENTRADA)) {
             BigDecimal saldoAtual = conta.getSaldo();
@@ -64,8 +62,8 @@ public class MovimentacaoService {
         return new MovimentacaoSalvaAtualizadaDTO(salvo.getNome(), salvo.getCategoria(), salvo.getValor(), salvo.getTipo());
     }
 
-    public List<MovimentacaoGetDTO> buscarTodas() {
-        Conta conta = retornaConta();
+    public List<MovimentacaoGetDTO> buscarTodasPorConta(UUID id) {
+        Conta conta = retornaConta(id);
         List<Movimentacao> buscaMovimentacoes = conta.getMovimentacao();
         List<MovimentacaoGetDTO> movimentacoes = new ArrayList<>();
 
@@ -85,10 +83,36 @@ public class MovimentacaoService {
         return movimentacoes;
     }
 
+    public List<MovimentacaoGetDTO> buscarTodasPorUsuario() {
+        Usuario usuario = usuarioRepository.findById(authenticatedUser.getId())
+                .orElseThrow(() -> new UsuarioNaoEncontradoException("Não foi possível encontrar o usuário"));
+
+        List<Conta> contas = usuario.getConta();
+        List<MovimentacaoGetDTO> movimentacoes = new ArrayList<>();
+
+        for (Conta conta : contas) {
+            for (Movimentacao movimentacao : conta.getMovimentacao()) {
+                MovimentacaoGetDTO novo = new MovimentacaoGetDTO();
+
+                novo.setId(movimentacao.getId());
+                novo.setNome(movimentacao.getNome());
+                novo.setCategoria(movimentacao.getCategoria());
+                novo.setValor(movimentacao.getValor());
+                novo.setTipo(movimentacao.getTipo());
+                novo.setDataHoraMovimentacao(movimentacao.getDataHora());
+
+                movimentacoes.add(novo);
+            }
+        }
+
+        return movimentacoes;
+
+    }
+
     public MovimentacaoSalvaAtualizadaDTO alterar(MovimentacaoPutDTO dados) {
         Movimentacao movimentacao = movimentacaoRepository.findById(dados.getId())
                 .orElseThrow(() -> new MovimentacaoNaoEncontradaException("Não foi possível obter a movimentação."));
-        Conta conta = retornaConta();
+        Conta conta = retornaConta(movimentacao.getConta().getId());
 
         BigDecimal saldoAtual = conta.getSaldo();
 
@@ -126,11 +150,8 @@ public class MovimentacaoService {
                 , atualizada.getValor(), atualizada.getTipo());
     }
 
-    private Conta retornaConta() {
-        Usuario user = usuarioRepository.findById(authenticatedUser.getId())
-                .orElseThrow(() -> new UsuarioNaoEncontradoException("Não foi possível encontrar o usuário."));
-
-        return contaRepository.findById(user.getConta().getId())
+    private Conta retornaConta(UUID id) {
+        return contaRepository.findById(id)
                 .orElseThrow(() -> new ContaNaoEncontradaException("Não foi possível encontrar a conta"));
     }
 

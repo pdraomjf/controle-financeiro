@@ -9,6 +9,7 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 @Getter
 @NoArgsConstructor
@@ -25,4 +26,7 @@ public class MovimentacaoPostDTO {
 
     @NotNull(message = "Tipo de movimentação obrigatório, ENTRADA ou SAIDA.")
     private TipoMovimentacao tipo;
+
+    @NotNull
+    private UUID id_conta;
 }
