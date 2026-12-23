@@ -151,7 +151,7 @@ public class MovimentacaoService {
     }
 
     private Conta retornaConta(UUID id) {
-        return contaRepository.findById(id)
+        return contaRepository.findByIdAndUsuarioId(id, authenticatedUser.getId())
                 .orElseThrow(() -> new ContaNaoEncontradaException("Não foi possível encontrar a conta"));
     }
 

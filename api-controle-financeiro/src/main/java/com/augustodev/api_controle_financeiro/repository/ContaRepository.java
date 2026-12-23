@@ -5,11 +5,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface ContaRepository extends JpaRepository<Conta, UUID> {
 
     @Query("SELECT SUM(c.saldo) FROM Conta c WHERE c.usuario.id = :usuarioId")
     BigDecimal findTotalSaldoByUsuarioId(UUID usuarioId);
+
+    Optional<Conta> findByIdAndUsuarioId(UUID id, UUID usuarioId);
 
 }

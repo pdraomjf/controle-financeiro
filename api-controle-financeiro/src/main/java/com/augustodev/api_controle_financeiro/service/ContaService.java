@@ -101,7 +101,7 @@ public class ContaService {
     }
 
     public ChecaSaldoDTO checaSaldo(UUID id) {
-        Conta busca = contaRepository.findById(id)
+        Conta busca = contaRepository.findByIdAndUsuarioId(id, authenticatedUser.getId())
                 .orElseThrow(() -> new ContaNaoEncontradaException("Não foi possível encontrar a conta com id: " + id));
 
         return new ChecaSaldoDTO(busca.getSaldo());
