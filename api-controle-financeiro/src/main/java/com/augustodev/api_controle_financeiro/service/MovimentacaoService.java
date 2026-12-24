@@ -14,6 +14,7 @@ import com.augustodev.api_controle_financeiro.repository.UsuarioRepository;
 import com.augustodev.api_controle_financeiro.security.AuthenticatedUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -29,6 +30,7 @@ public class MovimentacaoService {
     private final UsuarioRepository usuarioRepository;
     private final AuthenticatedUser authenticatedUser;
 
+    @Transactional
     public MovimentacaoSalvaAtualizadaDTO criar(MovimentacaoPostDTO dados) {
         Movimentacao movimentacao = new Movimentacao();
 
@@ -109,6 +111,7 @@ public class MovimentacaoService {
 
     }
 
+    @Transactional
     public MovimentacaoSalvaAtualizadaDTO alterar(MovimentacaoPutDTO dados) {
         Movimentacao movimentacao = movimentacaoRepository.findById(dados.getId())
                 .orElseThrow(() -> new MovimentacaoNaoEncontradaException("Não foi possível obter a movimentação."));
